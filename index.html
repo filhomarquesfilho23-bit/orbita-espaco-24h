@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -266,9 +266,7 @@
 
       <!-- Seletor dos 9 Planetas -->
       <div class="btn-row" id="barraPlanetas"></div>
-      <div class="planet-info" id="detalhePlaneta">
-        Toque em qualquer um dos 9 planetas acima ou abra o modo <strong>9 Planetas</strong> para acompanhar as órbitas ao redor do Sol.
-      </div>
+      <div class="planet-info" id="detalhePlaneta"></div>
     </section>
 
     <!-- Telemetria + Mapa Orbital -->
@@ -299,8 +297,8 @@
         <button id="btnPerguntar" type="submit">Perguntar</button>
       </form>
       <div class="row" style="margin-top:10px;">
-        <input id="apiKeyInput" type="password" placeholder="Chave API Gemini opcional (salva só no seu celular)" />
-        <button type="button" class="sec" id="btnSalvarKey">Salvar Chave</button>
+        <input id="apiKeyInput" type="password" placeholder="Chave API Gemini opcional (salva só no seu telemóvel)" />
+        <button type="button" class="sec" id="btnSalvarKey">Guardar Chave</button>
       </div>
       <p class="hint">100% independente de YouTube. Funciona de imediato com telemetria orbital real e simulação dos 9 planetas.</p>
     </section>
@@ -321,7 +319,7 @@
         resumo: "O planeta mais próximo do Sol e o menor do Sistema Solar, com grandes variações de temperatura."
       },
       {
-        nome: "Vênus",
+        nome: "Vénus",
         cor: "#f59e0b",
         raioVisual: 6,
         orbitaEscala: 36,
@@ -329,7 +327,7 @@
         faseInicial: 1.7,
         distanciaSol: "108,2 milhões de km",
         ano: "225 dias terrestres",
-        resumo: "Tem atmosfera densa de CO₂ e efeito estufa extremo, sendo o planeta mais quente do sistema."
+        resumo: "Tem atmosfera densa de CO₂ e efeito de estufa extremo, sendo o planeta mais quente do sistema."
       },
       {
         nome: "Terra",
@@ -340,7 +338,7 @@
         faseInicial: 2.9,
         distanciaSol: "149,6 milhões de km",
         ano: "365,25 dias",
-        resumo: "Nosso planeta, com oceanos líquidos, atmosfera protetora e a ISS orbitando a cerca de 400 km."
+        resumo: "O nosso planeta, com oceanos líquidos, atmosfera protetora e a ISS a orbitar a cerca de 400 km."
       },
       {
         nome: "Marte",
@@ -351,7 +349,7 @@
         faseInicial: 4.1,
         distanciaSol: "227,9 milhões de km",
         ano: "687 dias terrestres",
-        resumo: "Conhecido como planeta vermelho por causa do óxido de ferro no solo; abriga vulcões e calotas polares."
+        resumo: "Conhecido como o planeta vermelho devido ao óxido de ferro no solo; tem vulcões e calotas polares."
       },
       {
         nome: "Júpiter",
@@ -371,31 +369,31 @@
         orbitaEscala: 108,
         velocidadeAngular: 0.0058,
         faseInicial: 2.2,
-        distanciaSol: "1,43 bilhão de km",
+        distanciaSol: "1,43 mil milhões de km",
         ano: "29,45 anos terrestres",
-        resumo: "Famoso pelo seu sistema extenso e brilhante de anéis compostos principalmente por gelo e rocha."
+        resumo: "Famoso pelo seu sistema extenso e brilhante de anéis compostos sobretudo por gelo e rocha."
       },
       {
-        nome: "Urano",
+        nome: "Úrano",
         cor: "#22d3ee",
         raioVisual: 7.5,
         orbitaEscala: 128,
         velocidadeAngular: 0.004,
         faseInicial: 3.6,
-        distanciaSol: "2,87 bilhões de km",
+        distanciaSol: "2,87 mil milhões de km",
         ano: "84 anos terrestres",
         resumo: "Gigante de gelo azul-esverdeado que gira praticamente de lado em relação ao plano orbital."
       },
       {
-        nome: "Netuno",
+        nome: "Neptuno",
         cor: "#3b82f6",
         raioVisual: 7.5,
         orbitaEscala: 146,
         velocidadeAngular: 0.003,
         faseInicial: 5.0,
-        distanciaSol: "4,50 bilhões de km",
+        distanciaSol: "4,50 mil milhões de km",
         ano: "164,8 anos terrestres",
-        resumo: "Planeta exterior azul-escuro com ventos fortíssimos e órbitas distantes e frias."
+        resumo: "Planeta exterior azul-escuro com ventos muito fortes e órbitas distantes e frias."
       },
       {
         nome: "Plutão",
@@ -404,17 +402,16 @@
         orbitaEscala: 162,
         velocidadeAngular: 0.0022,
         faseInicial: 5.8,
-        distanciaSol: "5,91 bilhões de km (média)",
+        distanciaSol: "5,91 mil milhões de km (média)",
         ano: "248 anos terrestres",
-        resumo: "Mundo gelado no Cinturão de Kuiper, frequentemente incluído na lista tradicional dos nove planetas."
+        resumo: "Mundo gelado na Cintura de Kuiper, frequentemente incluído na lista tradicional dos nove planetas."
       }
     ];
 
     let dadosIssAtual = null;
     let modoVisor = "orbita";
-    let planetaSelecionado = PLANETAS_9[2]; // Terra por padrão
+    let planetaSelecionado = PLANETAS_9[2];
 
-    // Monta botões dos 9 planetas
     const barraPlanetas = document.getElementById("barraPlanetas");
     PLANETAS_9.forEach((p, idx) => {
       const btn = document.createElement("button");
@@ -431,14 +428,14 @@
       chips.forEach((c, i) => c.classList.toggle("ativo", i === idx));
 
       document.getElementById("detalhePlaneta").textContent =
-        `${idx + 1}/9 — ${planetaSelecionado.nome} | Distância do Sol: ${planetaSelecionado.distanciaSol} | Órbita: ${planetaSelecionado.ano} — ${planetaSelecionado.resumo}`;
+        `${idx + 1}/9 — ${planetaSelecionado.nome} | Distância ao Sol: ${planetaSelecionado.distanciaSol} | Órbita: ${planetaSelecionado.ano} — ${planetaSelecionado.resumo}`;
     }
     selecionarPlaneta(2);
 
-    // Mapa Leaflet
+    // Mapa Leaflet com OpenStreetMap (sem necessidade de chave de API)
     const mapa = L.map("mapaIss").setView([0, 0], 2);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 8
     }).addTo(mapa);
 
@@ -449,7 +446,6 @@
       fillOpacity: 0.9
     }).addTo(mapa).bindPopup("Estação Espacial Internacional (ISS)");
 
-    // Visor Canvas (Terra + ISS / 9 Planetas)
     const canvas = document.getElementById("spaceCanvas");
     const ctx = canvas.getContext("2d");
     const estrelas = Array.from({ length: 140 }, () => ({
@@ -573,7 +569,6 @@
       const cy = h / 2;
       const escala = Math.min(w, h) / 360;
 
-      // Sol central
       const solGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 22 * escala);
       solGlow.addColorStop(0, "#fef08a");
       solGlow.addColorStop(0.5, "#f59e0b");
@@ -588,7 +583,6 @@
       ctx.arc(cx, cy, 9 * escala, 0, Math.PI * 2);
       ctx.fill();
 
-      // 9 órbitas e planetas
       PLANETAS_9.forEach((p) => {
         const rx = p.orbitaEscala * escala;
         const ry = p.orbitaEscala * 0.62 * escala;
@@ -687,14 +681,14 @@
         document.getElementById("lat").textContent = data.latitude.toFixed(2) + "°";
         document.getElementById("lon").textContent = data.longitude.toFixed(2) + "°";
         document.getElementById("alt").textContent = data.altitude.toFixed(1) + " km";
-        document.getElementById("vel").textContent = Math.round(data.velocity).toLocaleString("pt-BR") + " km/h";
+        document.getElementById("vel").textContent = Math.round(data.velocity).toLocaleString("pt-PT") + " km/h";
         document.getElementById("vis").textContent = data.visibility === "daylight" ? "Dia orbital" : "Noite orbital";
 
         marcadorIss.setLatLng([data.latitude, data.longitude]);
         mapa.panTo([data.latitude, data.longitude], { animate: true });
-        statusEl.textContent = "Órbita sincronizada às " + new Date().toLocaleTimeString("pt-BR");
+        statusEl.textContent = "Órbita sincronizada às " + new Date().toLocaleTimeString("pt-PT");
       } catch (_) {
-        statusEl.textContent = "Aguardando reconexão com a telemetria orbital...";
+        statusEl.textContent = "A aguardar nova ligação com a telemetria orbital...";
       }
     }
 
@@ -711,24 +705,24 @@
       const p = pergunta.toLowerCase();
       const planetaAchado = PLANETAS_9.find((pl) => p.includes(pl.nome.toLowerCase()));
       if (planetaAchado) {
-        return `${planetaAchado.nome}: distância do Sol de ${planetaAchado.distanciaSol}, período orbital de ${planetaAchado.ano}. ${planetaAchado.resumo}`;
+        return `${planetaAchado.nome}: distância ao Sol de ${planetaAchado.distanciaSol}, período orbital de ${planetaAchado.ano}. ${planetaAchado.resumo}`;
       }
       if (p.includes("planeta") || p.includes("nove") || p.includes("9")) {
-        return "Os 9 planetas exibidos no visor são: 1. Mercúrio, 2. Vênus, 3. Terra, 4. Marte, 5. Júpiter, 6. Saturno, 7. Urano, 8. Netuno e 9. Plutão. Toque no botão '9 Planetas' para vê-los em órbita.";
+        return "Os 9 planetas exibidos no visor são: 1. Mercúrio, 2. Vénus, 3. Terra, 4. Marte, 5. Júpiter, 6. Saturno, 7. Úrano, 8. Neptuno e 9. Plutão. Toque no botão '9 Planetas' para os ver em órbita.";
       }
-      if (p.includes("onde") || p.includes("posição") || p.includes("iss") || p.includes("orbita")) {
+      if (p.includes("onde") || p.includes("posição") || p.includes("iss") || p.includes("orbita") || p.includes("órbita")) {
         if (dadosIssAtual) {
           return `A ISS está agora em latitude ${dadosIssAtual.latitude.toFixed(2)}° e longitude ${dadosIssAtual.longitude.toFixed(2)}°, acompanhada no visor 3D e no mapa acima.`;
         }
-        return "A Estação Espacial Internacional dá uma volta completa na Terra a cada 90 minutos, a cerca de 400 km de altitude.";
+        return "A Estação Espacial Internacional dá uma volta completa à Terra a cada 90 minutos, a cerca de 400 km de altitude.";
       }
       if (p.includes("velocidade") || p.includes("altitude") || p.includes("rápido")) {
         if (dadosIssAtual) {
-          return `Neste instante, a ISS viaja a ${Math.round(dadosIssAtual.velocity).toLocaleString("pt-BR")} km/h e está a ${dadosIssAtual.altitude.toFixed(1)} km acima da superfície.`;
+          return `Neste instante, a ISS viaja a ${Math.round(dadosIssAtual.velocity).toLocaleString("pt-PT")} km/h e está a ${dadosIssAtual.altitude.toFixed(1)} km acima da superfície.`;
         }
         return "A velocidade orbital média da ISS é de aproximadamente 27.600 km/h (cerca de 7,66 km por segundo).";
       }
-      return "Estou acompanhando a ISS e os 9 planetas. Pergunte sobre qualquer planeta (Mercúrio a Plutão) ou sobre a órbita atual.";
+      return "Estou a acompanhar a ISS e os 9 planetas. Pergunte sobre qualquer planeta (Mercúrio a Plutão) ou sobre a órbita atual.";
     }
 
     async function consultarIa(pergunta) {
@@ -748,7 +742,7 @@
             body: JSON.stringify({
               contents: [{
                 parts: [{
-                  text: `Você é um guia espacial ao vivo em português. Responda de forma clara e direta. ${contexto}\nPergunta: ${pergunta}`
+                  text: `É um guia espacial ao vivo em português. Responda de forma clara e direta. ${contexto}\nPergunta: ${pergunta}`
                 }]
               }]
             })
@@ -767,7 +761,7 @@
 
       adicionarMensagem(texto, "user");
       btn.disabled = true;
-      btn.textContent = "Analisando...";
+      btn.textContent = "A analisar...";
 
       const resposta = await consultarIa(texto);
       adicionarMensagem(resposta, "ai");
@@ -789,7 +783,7 @@
       }
       localStorage.setItem("orbita_gemini_key", val);
       document.getElementById("apiKeyInput").value = "";
-      adicionarMensagem("Chave salva apenas no armazenamento local deste navegador.", "ai");
+      adicionarMensagem("Chave guardada apenas no armazenamento local deste navegador.", "ai");
     });
 
     document.getElementById("formIa").addEventListener("submit", (e) => {
