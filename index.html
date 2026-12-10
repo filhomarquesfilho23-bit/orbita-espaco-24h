@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ORBITA AI 24/7 — Espaço ao Vivo</title>
+  <title>ORBITA AI 24/7 — Espaço e 9 Planetas</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -46,9 +46,9 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid #ef4444;
-      color: #fca5a5;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid #38bdf8;
+      color: #7dd3fc;
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
@@ -57,7 +57,7 @@
     .dot {
       width: 8px;
       height: 8px;
-      background: #ef4444;
+      background: #38bdf8;
       border-radius: 50%;
       animation: pulse 1.2s infinite;
     }
@@ -76,21 +76,41 @@
       font-size: 1rem;
       color: #38bdf8;
     }
-    .video-wrap {
+    .viewport-box {
       position: relative;
       width: 100%;
-      padding-top: 56.25%;
-      border-radius: 10px;
+      height: 330px;
+      border-radius: 12px;
       overflow: hidden;
       border: 1px solid #1d4ed8;
-      background: #000;
+      background: radial-gradient(circle at center, #081226 0%, #02040a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .video-wrap iframe {
-      position: absolute;
-      inset: 0;
+    #spaceCanvas {
       width: 100%;
       height: 100%;
-      border: 0;
+      display: block;
+    }
+    #solarView {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(4, 7, 17, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      color: #bae6fd;
+      pointer-events: none;
     }
     .btn-row {
       display: flex;
@@ -98,7 +118,7 @@
       margin-top: 10px;
       flex-wrap: wrap;
     }
-    button, a.btn-link {
+    button {
       background: #0284c7;
       color: #fff;
       border: 0;
@@ -107,12 +127,8 @@
       font-weight: 600;
       font-size: 0.84rem;
       cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
-    button.sec, a.btn-link.sec {
+    button.sec {
       background: #0f172a;
       border: 1px solid #38bdf8;
       color: #7dd3fc;
@@ -124,9 +140,24 @@
       font-size: 0.78rem;
       padding: 6px 10px;
     }
+    button.chip.ativo {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
     button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+    .planet-info {
+      margin-top: 10px;
+      background: #060b16;
+      border: 1px solid #1e293b;
+      border-left: 3px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      line-height: 1.45;
     }
     .telemetry-grid {
       display: grid;
@@ -213,27 +244,30 @@
     <header>
       <div class="brand">
         <h1>ORBITA AI 24/7</h1>
-        <p>Transmissão Espacial ao Vivo • Mapa Orbital • Copiloto IA</p>
+        <p>Visor Espacial 3D • 9 Planetas • Telemetria ISS • Copiloto IA</p>
       </div>
-      <div class="live-badge"><span class="dot"></span> AO VIVO 24H</div>
+      <div class="live-badge"><span class="dot"></span> TELEMETRIA 24H</div>
     </header>
 
-    <!-- Player ao Vivo -->
+    <!-- Visor Espacial ao Vivo -->
     <section class="card">
-      <h2>Câmeras Espaciais em Tempo Real</h2>
-      <div class="video-wrap">
-        <iframe
-          id="playerEspaco"
-          src="https://www.youtube.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=0&rel=0"
-          title="Transmissão Espacial ao Vivo NASA"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen>
-        </iframe>
+      <h2>Visor Espacial em Tempo Real</h2>
+      <div class="viewport-box">
+        <canvas id="spaceCanvas"></canvas>
+        <img id="solarView" alt="Sol em Tempo Real NASA SDO" />
+        <div class="hud-overlay" id="hudVisor">MODO: ÓRBITA 3D AO VIVO (TERRA + ISS)</div>
       </div>
+
       <div class="btn-row">
-        <button type="button" onclick="trocarStream('nasaCanal')">Canal Oficial NASA Live</button>
-        <button type="button" class="sec" onclick="trocarStream('issTerra')">Vista da Terra (ISS)</button>
-        <a class="btn-link sec" href="https://www.youtube.com/@NASA/streams" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>
+        <button type="button" id="btnModoOrbita" onclick="mudarModoVisor('orbita')">Visor Orbital 3D (ISS)</button>
+        <button type="button" id="btnModoPlanetas" class="sec" onclick="mudarModoVisor('planetas')">9 Planetas</button>
+        <button type="button" id="btnModoSol" class="sec" onclick="mudarModoVisor('sol')">Sol ao Vivo (NASA SDO)</button>
+      </div>
+
+      <!-- Seletor dos 9 Planetas -->
+      <div class="btn-row" id="barraPlanetas"></div>
+      <div class="planet-info" id="detalhePlaneta">
+        Toque em qualquer um dos 9 planetas acima ou abra o modo <strong>9 Planetas</strong> para acompanhar as órbitas ao redor do Sol.
       </div>
     </section>
 
@@ -248,7 +282,7 @@
         <div class="metric"><span>Iluminação</span><strong id="vis">--</strong></div>
       </div>
       <div id="mapaIss"></div>
-      <p class="hint" id="statusOrbita">Conectando ao satélite de telemetria...</p>
+      <p class="hint" id="statusOrbita">Sincronizando dados orbitais...</p>
     </section>
 
     <!-- Copiloto IA -->
@@ -257,30 +291,151 @@
       <div id="chatBox" class="chat-box"></div>
       <div class="btn-row" style="margin-bottom:10px;">
         <button type="button" class="chip" onclick="enviarRapida('Onde a ISS está agora?')">Onde a ISS está agora?</button>
-        <button type="button" class="chip" onclick="enviarRapida('Por que a imagem fica escura?')">Por que a tela fica escura?</button>
+        <button type="button" class="chip" onclick="enviarRapida('Quais são os 9 planetas?')">Os 9 planetas</button>
         <button type="button" class="chip" onclick="enviarRapida('Qual a velocidade e altitude da ISS?')">Velocidade e altitude</button>
       </div>
       <form id="formIa" class="row">
-        <input id="perguntaIa" type="text" maxlength="240" placeholder="Pergunte algo sobre o espaço ou a órbita atual..." required />
+        <input id="perguntaIa" type="text" maxlength="240" placeholder="Pergunte sobre os planetas, o Sol ou a órbita da ISS..." required />
         <button id="btnPerguntar" type="submit">Perguntar</button>
       </form>
       <div class="row" style="margin-top:10px;">
         <input id="apiKeyInput" type="password" placeholder="Chave API Gemini opcional (salva só no seu celular)" />
         <button type="button" class="sec" id="btnSalvarKey">Salvar Chave</button>
       </div>
-      <p class="hint">Funciona de imediato sem chave usando os dados orbitais ao vivo. Nunca cole chaves privadas dentro do código público no GitHub.</p>
+      <p class="hint">100% independente de YouTube. Funciona de imediato com telemetria orbital real e simulação dos 9 planetas.</p>
     </section>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STREAMS = {
-      nasaCanal: "https://www.youtube.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=1&rel=0",
-      issTerra: "https://www.youtube.com/embed/P9C25Un7xaM?autoplay=1&rel=0"
-    };
+    const PLANETAS_9 = [
+      {
+        nome: "Mercúrio",
+        cor: "#9ca3af",
+        raioVisual: 4,
+        orbitaEscala: 24,
+        velocidadeAngular: 0.032,
+        faseInicial: 0.4,
+        distanciaSol: "57,9 milhões de km",
+        ano: "88 dias terrestres",
+        resumo: "O planeta mais próximo do Sol e o menor do Sistema Solar, com grandes variações de temperatura."
+      },
+      {
+        nome: "Vênus",
+        cor: "#f59e0b",
+        raioVisual: 6,
+        orbitaEscala: 36,
+        velocidadeAngular: 0.023,
+        faseInicial: 1.7,
+        distanciaSol: "108,2 milhões de km",
+        ano: "225 dias terrestres",
+        resumo: "Tem atmosfera densa de CO₂ e efeito estufa extremo, sendo o planeta mais quente do sistema."
+      },
+      {
+        nome: "Terra",
+        cor: "#38bdf8",
+        raioVisual: 6.5,
+        orbitaEscala: 50,
+        velocidadeAngular: 0.017,
+        faseInicial: 2.9,
+        distanciaSol: "149,6 milhões de km",
+        ano: "365,25 dias",
+        resumo: "Nosso planeta, com oceanos líquidos, atmosfera protetora e a ISS orbitando a cerca de 400 km."
+      },
+      {
+        nome: "Marte",
+        cor: "#ef4444",
+        raioVisual: 5,
+        orbitaEscala: 65,
+        velocidadeAngular: 0.013,
+        faseInicial: 4.1,
+        distanciaSol: "227,9 milhões de km",
+        ano: "687 dias terrestres",
+        resumo: "Conhecido como planeta vermelho por causa do óxido de ferro no solo; abriga vulcões e calotas polares."
+      },
+      {
+        nome: "Júpiter",
+        cor: "#fb923c",
+        raioVisual: 11,
+        orbitaEscala: 86,
+        velocidadeAngular: 0.008,
+        faseInicial: 0.9,
+        distanciaSol: "778,5 milhões de km",
+        ano: "11,86 anos terrestres",
+        resumo: "O maior planeta do Sistema Solar, gigante gasoso com faixas de nuvens e a Grande Mancha Vermelha."
+      },
+      {
+        nome: "Saturno",
+        cor: "#fde047",
+        raioVisual: 9.5,
+        orbitaEscala: 108,
+        velocidadeAngular: 0.0058,
+        faseInicial: 2.2,
+        distanciaSol: "1,43 bilhão de km",
+        ano: "29,45 anos terrestres",
+        resumo: "Famoso pelo seu sistema extenso e brilhante de anéis compostos principalmente por gelo e rocha."
+      },
+      {
+        nome: "Urano",
+        cor: "#22d3ee",
+        raioVisual: 7.5,
+        orbitaEscala: 128,
+        velocidadeAngular: 0.004,
+        faseInicial: 3.6,
+        distanciaSol: "2,87 bilhões de km",
+        ano: "84 anos terrestres",
+        resumo: "Gigante de gelo azul-esverdeado que gira praticamente de lado em relação ao plano orbital."
+      },
+      {
+        nome: "Netuno",
+        cor: "#3b82f6",
+        raioVisual: 7.5,
+        orbitaEscala: 146,
+        velocidadeAngular: 0.003,
+        faseInicial: 5.0,
+        distanciaSol: "4,50 bilhões de km",
+        ano: "164,8 anos terrestres",
+        resumo: "Planeta exterior azul-escuro com ventos fortíssimos e órbitas distantes e frias."
+      },
+      {
+        nome: "Plutão",
+        cor: "#cbd5e1",
+        raioVisual: 4,
+        orbitaEscala: 162,
+        velocidadeAngular: 0.0022,
+        faseInicial: 5.8,
+        distanciaSol: "5,91 bilhões de km (média)",
+        ano: "248 anos terrestres",
+        resumo: "Mundo gelado no Cinturão de Kuiper, frequentemente incluído na lista tradicional dos nove planetas."
+      }
+    ];
 
     let dadosIssAtual = null;
+    let modoVisor = "orbita";
+    let planetaSelecionado = PLANETAS_9[2]; // Terra por padrão
 
+    // Monta botões dos 9 planetas
+    const barraPlanetas = document.getElementById("barraPlanetas");
+    PLANETAS_9.forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (idx === 2 ? " ativo" : "");
+      btn.textContent = `${idx + 1}. ${p.nome}`;
+      btn.addEventListener("click", () => selecionarPlaneta(idx));
+      barraPlanetas.appendChild(btn);
+    });
+
+    function selecionarPlaneta(idx) {
+      planetaSelecionado = PLANETAS_9[idx];
+      const chips = barraPlanetas.querySelectorAll("button.chip");
+      chips.forEach((c, i) => c.classList.toggle("ativo", i === idx));
+
+      document.getElementById("detalhePlaneta").textContent =
+        `${idx + 1}/9 — ${planetaSelecionado.nome} | Distância do Sol: ${planetaSelecionado.distanciaSol} | Órbita: ${planetaSelecionado.ano} — ${planetaSelecionado.resumo}`;
+    }
+    selecionarPlaneta(2);
+
+    // Mapa Leaflet
     const mapa = L.map("mapaIss").setView([0, 0], 2);
     L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
       attribution: "&copy; OpenStreetMap &copy; CARTO",
@@ -294,10 +449,230 @@
       fillOpacity: 0.9
     }).addTo(mapa).bindPopup("Estação Espacial Internacional (ISS)");
 
-    function trocarStream(tipo) {
-      const iframe = document.getElementById("playerEspaco");
-      if (STREAMS[tipo]) {
-        iframe.src = STREAMS[tipo];
+    // Visor Canvas (Terra + ISS / 9 Planetas)
+    const canvas = document.getElementById("spaceCanvas");
+    const ctx = canvas.getContext("2d");
+    const estrelas = Array.from({ length: 140 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.5 + 0.3,
+      a: Math.random() * 0.8 + 0.2
+    }));
+
+    function redimensionarCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener("resize", redimensionarCanvas);
+    redimensionarCanvas();
+
+    let anguloRotacao = 0;
+    let tempoSistemaSolar = 0;
+
+    function desenharEstrelas(w, h) {
+      for (const s of estrelas) {
+        ctx.fillStyle = `rgba(226, 232, 240, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function desenharModoOrbita(w, h) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const raioTerra = Math.min(w, h) * 0.30;
+
+      const atm = ctx.createRadialGradient(cx, cy, raioTerra * 0.85, cx, cy, raioTerra * 1.22);
+      atm.addColorStop(0, "rgba(14, 165, 233, 0.35)");
+      atm.addColorStop(1, "rgba(14, 165, 233, 0)");
+      ctx.fillStyle = atm;
+      ctx.beginPath();
+      ctx.arc(cx, cy, raioTerra * 1.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      const terraGrad = ctx.createRadialGradient(
+        cx - raioTerra * 0.35,
+        cy - raioTerra * 0.25,
+        raioTerra * 0.1,
+        cx,
+        cy,
+        raioTerra
+      );
+      terraGrad.addColorStop(0, "#38bdf8");
+      terraGrad.addColorStop(0.55, "#0369a1");
+      terraGrad.addColorStop(1, "#040b1a");
+      ctx.fillStyle = terraGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, raioTerra, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, raioTerra, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.18)";
+      ctx.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) {
+        const yLat = cy + (i * raioTerra) / 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - raioTerra, yLat);
+        ctx.lineTo(cx + raioTerra, yLat);
+        ctx.stroke();
+      }
+      for (let i = 0; i < 6; i++) {
+        const fase = anguloRotacao + (i * Math.PI) / 3;
+        const rx = Math.abs(Math.cos(fase)) * raioTerra;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, raioTerra, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const rxOrbita = raioTerra * 1.48;
+      const ryOrbita = raioTerra * 0.56;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.28);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rxOrbita, ryOrbita, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const anguloIss = dadosIssAtual
+        ? (dadosIssAtual.longitude * Math.PI) / 180
+        : anguloRotacao * 2;
+      const issX = Math.cos(anguloIss) * rxOrbita;
+      const issY = Math.sin(anguloIss) * ryOrbita;
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.beginPath();
+      ctx.arc(issX, issY, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(issX, issY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 11px Segoe UI, Arial";
+      ctx.fillText("ISS AO VIVO", issX + 9, issY + 4);
+      ctx.restore();
+
+      anguloRotacao += 0.004;
+    }
+
+    function desenharModoPlanetas(w, h) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const escala = Math.min(w, h) / 360;
+
+      // Sol central
+      const solGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 22 * escala);
+      solGlow.addColorStop(0, "#fef08a");
+      solGlow.addColorStop(0.5, "#f59e0b");
+      solGlow.addColorStop(1, "rgba(245, 158, 11, 0)");
+      ctx.fillStyle = solGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22 * escala, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9 * escala, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 9 órbitas e planetas
+      PLANETAS_9.forEach((p) => {
+        const rx = p.orbitaEscala * escala;
+        const ry = p.orbitaEscala * 0.62 * escala;
+        const destaque = planetaSelecionado && planetaSelecionado.nome === p.nome;
+
+        ctx.strokeStyle = destaque ? "rgba(56, 189, 248, 0.65)" : "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = destaque ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const ang = p.faseInicial + tempoSistemaSolar * p.velocidadeAngular;
+        const px = cx + Math.cos(ang) * rx;
+        const py = cy + Math.sin(ang) * ry;
+
+        if (destaque) {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(px, py, p.raioVisual + 4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = p.cor;
+        ctx.beginPath();
+        ctx.arc(px, py, p.raioVisual, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (destaque) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 11px Segoe UI, Arial";
+          ctx.fillText(p.nome, px + p.raioVisual + 5, py + 4);
+        }
+      });
+
+      tempoSistemaSolar += 0.45;
+    }
+
+    function desenharEspaco() {
+      if (modoVisor !== "sol") {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        desenharEstrelas(w, h);
+        if (modoVisor === "planetas") {
+          desenharModoPlanetas(w, h);
+        } else {
+          desenharModoOrbita(w, h);
+        }
+      }
+      requestAnimationFrame(desenharEspaco);
+    }
+    desenharEspaco();
+
+    function mudarModoVisor(modo) {
+      modoVisor = modo;
+      const solarImg = document.getElementById("solarView");
+      const hud = document.getElementById("hudVisor");
+      const btnOrbita = document.getElementById("btnModoOrbita");
+      const btnPlanetas = document.getElementById("btnModoPlanetas");
+      const btnSol = document.getElementById("btnModoSol");
+
+      btnOrbita.classList.add("sec");
+      btnPlanetas.classList.add("sec");
+      btnSol.classList.add("sec");
+
+      if (modo === "sol") {
+        canvas.style.display = "none";
+        solarImg.style.display = "block";
+        solarImg.src = "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0171.jpg?t=" + Date.now();
+        hud.textContent = "MODO: SOL AO VIVO — NASA SDO (171 Å)";
+        btnSol.classList.remove("sec");
+      } else if (modo === "planetas") {
+        solarImg.style.display = "none";
+        canvas.style.display = "block";
+        redimensionarCanvas();
+        hud.textContent = "MODO: 9 PLANETAS (SISTEMA SOLAR AO VIVO)";
+        btnPlanetas.classList.remove("sec");
+      } else {
+        solarImg.style.display = "none";
+        canvas.style.display = "block";
+        redimensionarCanvas();
+        hud.textContent = "MODO: ÓRBITA 3D AO VIVO (TERRA + ISS)";
+        btnOrbita.classList.remove("sec");
       }
     }
 
@@ -334,9 +709,16 @@
 
     function respostaLocal(pergunta) {
       const p = pergunta.toLowerCase();
+      const planetaAchado = PLANETAS_9.find((pl) => p.includes(pl.nome.toLowerCase()));
+      if (planetaAchado) {
+        return `${planetaAchado.nome}: distância do Sol de ${planetaAchado.distanciaSol}, período orbital de ${planetaAchado.ano}. ${planetaAchado.resumo}`;
+      }
+      if (p.includes("planeta") || p.includes("nove") || p.includes("9")) {
+        return "Os 9 planetas exibidos no visor são: 1. Mercúrio, 2. Vênus, 3. Terra, 4. Marte, 5. Júpiter, 6. Saturno, 7. Urano, 8. Netuno e 9. Plutão. Toque no botão '9 Planetas' para vê-los em órbita.";
+      }
       if (p.includes("onde") || p.includes("posição") || p.includes("iss") || p.includes("orbita")) {
         if (dadosIssAtual) {
-          return `A ISS está agora em latitude ${dadosIssAtual.latitude.toFixed(2)}° e longitude ${dadosIssAtual.longitude.toFixed(2)}° (veja o ponto azul no mapa acima), voando no ${dadosIssAtual.visibility === "daylight" ? "lado iluminado pelo Sol" : "lado noturno da Terra"}.`;
+          return `A ISS está agora em latitude ${dadosIssAtual.latitude.toFixed(2)}° e longitude ${dadosIssAtual.longitude.toFixed(2)}°, acompanhada no visor 3D e no mapa acima.`;
         }
         return "A Estação Espacial Internacional dá uma volta completa na Terra a cada 90 minutos, a cerca de 400 km de altitude.";
       }
@@ -346,10 +728,7 @@
         }
         return "A velocidade orbital média da ISS é de aproximadamente 27.600 km/h (cerca de 7,66 km por segundo).";
       }
-      if (p.includes("escuro") || p.includes("preto") || p.includes("escura") || p.includes("noite")) {
-        return "Como a ISS completa uma órbita a cada 90 minutos, ela passa cerca de 45 minutos na luz do dia e 45 minutos na sombra da Terra — por isso a câmera fica escura em vários momentos.";
-      }
-      return "Estou acompanhando a órbita ao vivo. Toque em uma das perguntas rápidas acima ou cole uma chave Gemini para perguntas abertas sobre astronomia.";
+      return "Estou acompanhando a ISS e os 9 planetas. Pergunte sobre qualquer planeta (Mercúrio a Plutão) ou sobre a órbita atual.";
     }
 
     async function consultarIa(pergunta) {
@@ -357,7 +736,7 @@
       if (!apiKey) return respostaLocal(pergunta);
 
       const contexto = dadosIssAtual
-        ? `Telemetria ao vivo: lat ${dadosIssAtual.latitude.toFixed(2)}, lon ${dadosIssAtual.longitude.toFixed(2)}, altitude ${dadosIssAtual.altitude.toFixed(1)} km, velocidade ${Math.round(dadosIssAtual.velocity)} km/h.`
+        ? `Telemetria ao vivo da ISS: lat ${dadosIssAtual.latitude.toFixed(2)}, lon ${dadosIssAtual.longitude.toFixed(2)}, altitude ${dadosIssAtual.altitude.toFixed(1)} km, velocidade ${Math.round(dadosIssAtual.velocity)} km/h. Visor também suporta os 9 planetas (Mercúrio a Plutão).`
         : "Telemetria temporariamente indisponível.";
 
       try {
@@ -422,10 +801,9 @@
       processarPergunta(texto);
     });
 
-    adicionarMensagem("ORBITA AI 24/7 online. Sincronizando vídeo da NASA e mapa orbital...", "ai");
+    adicionarMensagem("ORBITA AI 24/7 online. Visor da ISS, 9 planetas e Sol ao vivo prontos.", "ai");
     atualizarIss();
     setInterval(atualizarIss, 10000);
   </script>
 </body>
 </html>
-
